@@ -1,10 +1,10 @@
-const dns = require('dns');
-dns.setServers(['8.8.8.8', '1.1.1.1']);
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const dotenv = require('dotenv');
+const dns = require('dns');
 
+dns.setServers(['8.8.8.8', '1.1.1.1']);
 dotenv.config();
 
 const authRoutes = require('./routes/auth');
@@ -12,23 +12,30 @@ const userRoutes = require('./routes/user');
 
 const app = express();
 
-// Middleware
-app.use(express.json());
+// ✅ CORS — sirf ek baar, sabse pehle
 app.use(cors({
-  origin: process.env.FRONTEND_URL || 'https://localhost:5173',
-  credentials: true,
+  origin: 'https://auth-frontend-wine-pi.vercel.app',
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true
 }));
 
-// Routes
+// ✅ Preflight ke liye
+app.options('*', cors());
+
+// ✅ Body parser
+app.use(express.json());
+
+// ✅ Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/user', userRoutes);
 
-// Health check
+// ✅ Health check
 app.get('/', (req, res) => {
   res.json({ message: 'MERN Auth API is running!', status: 'OK' });
 });
 
-// Connect to MongoDB and start server
+// ✅ MongoDB connect + server start
 const PORT = process.env.PORT || 5000;
 
 mongoose.connect(process.env.MONGO_URI)
